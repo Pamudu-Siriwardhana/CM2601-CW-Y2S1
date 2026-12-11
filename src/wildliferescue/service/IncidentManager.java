@@ -53,7 +53,7 @@ public class IncidentManager {
         }
     }
 
-    public RescueIncident rescueIncident(Animal animal, String location, RiskLevel riskLevel, boolean immediateDanger, Set<Equipment> requirements, Reporter reporter) {
+    public RescueIncident reportIncident(Animal animal, String location, RiskLevel riskLevel, boolean immediateDanger, Set<Equipment> requirements, Reporter reporter) {
         while (true) {
             RescueIncident incident = new RescueIncident(generateIncidentId(), animal, location, riskLevel, immediateDanger, requirements, reporter, LocalDateTime.now().withNano(0));
             try {
@@ -66,7 +66,7 @@ public class IncidentManager {
         }
     }
 
-    public RescueIncident reassessPriority(String incidentId, boolean immediateDanger, RiskLevel riskLevel, Set<Equipment> requirements, Reporter reporter) {
+    public RescueIncident reassessPriority(String incidentId, boolean immediateDanger, RiskLevel riskLevel) {
         RescueIncident incident = findIncident(incidentId);
         incident.updateRiskDetails(immediateDanger, riskLevel);
         calculator.assess(incident);
