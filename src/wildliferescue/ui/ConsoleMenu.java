@@ -151,4 +151,81 @@ public class ConsoleMenu {
         String contact = input.readLine("Contact details you used in the report: ");
         viewOneIncident(UserRole.REPORTER, contact);
     }
+
+    private void coordinatorMenu() {
+        System.out.println("Coming soon.");
+    }
+
+    private void rescueTeamMenu() {
+        System.out.println("Coming soon.");
+    }
+
+    private void loadData() {
+        try {
+            System.out.println(coordinator.loadData());
+        } catch (FileOperationException e) {
+            showError(e);
+            System.out.println("  Starting with empty data.");
+        }
+        for (String rejected : coordinator.getRejectedLines()) {
+            System.out.println("  Rejected: " + rejected);
+        }
+    }
+
+    private void saveAllWithRetry() {
+        while (true) {
+            try {
+                coordinator.saveAll();
+                System.out.println("All data saved.");
+                return;
+            } catch (FileOperationException e) {
+                showError(e);
+                if (!input.readYesNo("Retry saving?")) {
+                    return;
+                }
+            }
+        }
+    }
+
+    private void viewOneIncident(UserRole role, String userKey) {
+        while (true) {
+            String id = input.readLine("Incident ID (Enter to cancel): ");
+            if (id.isEmpty()) {
+                return;
+            }
+            try {
+                printDetails(coordinator.getIncidentManager().viewIncident(id, role, userKey));
+                return;
+            } catch (IncidentNotFoundException e) {
+                showError(e);
+            }
+        }
+    }
+
+    private void updateStatus(UserRole role, String teamId) {
+        String id = input.readLine("Incident ID: ");
+        RescueIncident incident = coordinator.getIncidentManager().viewIncident(id, role, teamId);
+        List<IncidentStatus> allowed = allowedStatuses(incident, role);
+        if (allowed.isEmpty()) {
+            System.out.println(incident.getIncidentId() + " is " + incident.getStatus() + " and cannot be changed.");
+            return;
+        }
+        while (true) {
+            System.out.println("Current status: " + incident.getStatus() + "   Allowed next: " + allowed);
+            String text = input.readLine("New status (Enter to cancel): ");
+            if (text.isEmpty()) {
+                System.out.println("Cancelled. The status was not changed.");
+                return;
+            }
+            try {
+                IncidentStatus next = IncidentStatus.fromText(text);
+                String notes = input.readLine("Notes: ");
+                coordinator.updateIncidentStatus(id, next, notes, role, teamId);
+                System.out.println(incident.getIncidentId() + " is now " + incident.getStatus() + ".");
+                return;
+            } catch (InvalidStatusTransitionException | InvalidInputException e) {
+                showError(e);
+            }
+        }
+    }
 }
