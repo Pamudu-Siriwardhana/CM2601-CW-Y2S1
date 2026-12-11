@@ -1,6 +1,6 @@
 package wildliferescue.ui;
 
-mport wildliferescue.exception.FileOperationException;
+import wildliferescue.exception.FileOperationException;
 import wildliferescue.exception.IncidentNotFoundException;
 import wildliferescue.exception.InvalidInputException;
 import wildliferescue.exception.InvalidStatusTransitionException;
@@ -226,6 +226,62 @@ public class ConsoleMenu {
             } catch (InvalidStatusTransitionException | InvalidInputException e) {
                 showError(e);
             }
+        }
+    }
+
+    private List<IncidentStatus> allowedStatuses(RescueIncident incident, UserRole role) {
+        List<IncidentStatus> allowed = new ArrayList<>();
+        for (IncidentStatus status : IncidentStatus.values()) {
+            boolean hidden = status == IncidentStatus.ASSIGNED
+                    || (status == IncidentStatus.PENDING_ASSIGNMENT && role == UserRole.RESCUE_TEAM);
+            if (!hidden && incident.getStatus().canMoveTo(status)) {
+                allowed.add(status);
+            }
+        }
+        return allowed;
+    }
+
+    private void printIncidents(List<RescueIncident> incidents) {
+        System.out.println(LINE);
+        System.out.printf("%-8s %-9s %3s  %-18s %-28s %-22s %s%n", "ID", "PRIORITY", "PTS", "STATUS", "ANIMAL",
+                "LOCATION", "TEAM");
+        System.out.println(LINE);
+        if (incidents.isEmpty()) {
+            System.out.println("(no incidents)");
+        }
+        for (RescueIncident incident : incidents) {
+            System.out.println(incident);
+        }
+    }
+
+    private void printTeams() {
+        System.out.println(LINE);
+        for (RescueTeam team : coordinator.getTeams()) {
+            System.out.println(team);
+        }
+    }
+
+    private void printDetails(RescueIncident i) {
+        System.out.println(LINE);
+        System.out.println("Incident     : " + i.getIncidentId());
+        System.out.println("Animal       : " + i.getAnimal());
+        System.out.println("Location     : " + i.getLocation() + " (risk " + i.getRiskLevel() + ")");
+        System.out.println("Danger       : " + (i.isImmediateDanger() ? "Yes" : "No"));
+        System.out.println("Requirements : " + (i.getRequirements().isEmpty() ? "none" : i.getRequirements()));
+        System.out.println("Priority     : " + i.getCategory() + " (score " + i.getPriorityScore() + ")"
+                + (i.isPriorityInvalid() ? "  PRIORITY INVALID" : "") + (i.isNeedsReview() ? "  NEEDS REVIEW" : ""));
+        System.out.println("Status       : " + i.getStatus());
+        System.out.println("Team         : " + (i.getAssignedTeamId().isEmpty() ? "-" : i.getAssignedTeamId()));
+        System.out.println("Reported     : " + i.getReportedAt() + " by " + i.getReporter().getName());
+        System.out.println("Notes        : " + (i.getNotes().isEmpty() ? "-" : String.join(" | ", i.getNotes())));
+        System.out.println(LINE);
+    }
+
+    private void showError(RescueException e) {
+        if (e instanceof FileOperationException) {
+            System.out.println("  File error: " + e.getMessage());
+        } else {
+            System.out.println("  Error: " + e.getMessage());
         }
     }
 }
