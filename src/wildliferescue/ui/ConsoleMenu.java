@@ -435,7 +435,35 @@ public class ConsoleMenu {
     }
 
     private void rescueTeamMenu() {
-        System.out.println("Coming soon.");
+        RescueTeam team;
+        try {
+            team = coordinator.findTeam(input.readLine("Your team ID: "));
+        } catch (InvalidTeamException e) {
+            showError(e);
+            return;
+        }
+        while (true) {
+            System.out.println("\n----- RESCUE TEAM " + team.getTeamId() + " (" + team.getName() + ") -----");
+            System.out.println("1. View my assigned incidents");
+            System.out.println("2. View one incident");
+            System.out.println("3. Update incident status");
+            System.out.println("0. Back");
+            int choice = input.readInt("Choose an option: ", 0, 3);
+            if (choice == 0) {
+                return;
+            }
+            try {
+                if (choice == 1) {
+                    printIncidents(coordinator.getIncidentManager().getIncidentsForTeam(team.getTeamId()));
+                } else if (choice == 2) {
+                    viewOneIncident(UserRole.RESCUE_TEAM, team.getTeamId());
+                } else {
+                    updateStatus(UserRole.RESCUE_TEAM, team.getTeamId());
+                }
+            } catch (RescueException e) {
+                showError(e);
+            }
+        }
     }
 
     private void loadData() {
