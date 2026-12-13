@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 
 public class PriorityCalculatorTest {
 
-    private final PriorityCalculatorTest calculator = new PriorityCalculatorTest();
+    private final PriorityCalculator calculator = new PriorityCalculator();
 
     @ParameterizedTest(name = "{0}, {1} animal(s), {2} risk, danger {3} -> {4} {5}")
     @CsvSource({
