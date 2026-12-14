@@ -1,6 +1,5 @@
 package wildliferescue.model;
 
-import wildliferescue.exception.InvalidInputException;
 import wildliferescue.exception.InvalidPriorityException;
 
 import java.util.List;
@@ -33,7 +32,6 @@ public class AnimalCondition extends NamedValue{
         AnimalCondition value = find(VALUES, text);
         if(value == null){
             throw new InvalidPriorityException("Unknown condition '" + text + "'");
-            throw new InvalidInputException("Unknown condition '" + text + "'");
         }
         return value;
     }
