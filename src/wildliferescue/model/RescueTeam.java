@@ -141,6 +141,6 @@ public class RescueTeam {
 
     @Override
     public String toString() {
-        return String.format("%-8s %-24s %-11s %d%d %s equipment: %s", teamId, name, status, workload, maxIncidents, animalTypes, equipment);
+        return String.format("%-8s %-24s %-11s %d/%d %s equipment: %s", teamId, name, status, workload, maxIncidents, animalTypes, equipment);
     }
 }
