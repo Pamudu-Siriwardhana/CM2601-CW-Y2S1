@@ -64,7 +64,7 @@ public class RescueIncident implements Comparable<RescueIncident> {
     }
 
     public void markForReview() {
-        this.priorityInvalid = true;
+        this.needsReview = true;
     }
 
     public void changeStatus(IncidentStatus next) {
